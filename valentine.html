@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine ❤️</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(#ffb6c1, #ffc0cb);
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  h1 { margin-top: 70px; }
+  p { font-size: 18px; }
+
+  button {
+    padding: 15px 25px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    position: absolute;
+    transition: transform 0.3s ease;
+  }
+
+  #yes { background: red; color: white; left: 40%; top: 260px; }
+  #no { background: black; color: white; left: 55%; top: 260px; }
+
+  .cry { position: fixed; font-size: 30px; animation: fall 2s linear forwards; }
+  @keyframes fall { to { transform: translateY(100vh); opacity:0; } }
+
+  .heart { position: fixed; font-size: 28px; animation: floatUp 2s ease-out forwards; }
+  @keyframes floatUp { to { transform: translateY(-120vh); opacity:0; } }
+</style>
+</head>
+
+<body>
+
+<h1>Will you be my Valentine? 💘</h1>
+<p>Choose wisely 😏</p>
+
+<button id="yes">Yes ❤️</button>
+<button id="no">No 💔</button>
+
+<!-- SOUND EFFECTS -->
+<audio id="noSound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
+<audio id="crySound" src="https://actions.google.com/sounds/v1/cartoon/sad_trombone.ogg"></audio>
+<audio id="yesCheer" src="https://cdn.pixabay.com/download/audio/2022/03/03/audio_c54c81fef3.mp3?filename=short-crowd-cheer-6056.mp3"></audio>
+
+<!-- BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/02/audio_d0e31f0de6.mp3?filename=happy-romantic-114508.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const noBtn = document.getElementById("no");
+  const yesBtn = document.getElementById("yes");
+
+  const noSound = document.getElementById("noSound");
+  const crySound = document.getElementById("crySound");
+  const yesCheer = document.getElementById("yesCheer");
+  const bgMusic = document.getElementById("bgMusic");
+
+  let noClicks = 0, scale = 1, yesDodges = 0, noEscapes = 0, musicStarted = false;
+
+  bgMusic.volume = 0.35;
+
+  function startMusic() {
+    if (!musicStarted) {
+      bgMusic.play().catch(()=>{});
+      musicStarted = true;
+    }
+  }
+
+  function moveNo() {
+    const x = Math.random() * (window.innerWidth - 120);
+    const y = Math.random() * (window.innerHeight - 80);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+
+  function cryAnimation() {
+    for (let i=0;i<6;i++){
+      const cry=document.createElement("div");
+      cry.className="cry"; cry.innerText="😭";
+      cry.style.left=Math.random()*window.innerWidth+"px";
+      cry.style.top="-20px";
+      document.body.appendChild(cry);
+      setTimeout(()=>cry.remove(),2000);
+    }
+  }
+
+  function tryEscape(e){
+    if(noEscapes<3){ e.preventDefault(); moveNo(); noEscapes++; }
+  }
+
+  noBtn.addEventListener("mouseenter", tryEscape);
+  noBtn.addEventListener("touchstart", tryEscape);
+
+  noBtn.addEventListener("click",()=>{
+    startMusic();
+    noClicks++; scale-=0.15;
+    noSound.currentTime=0; noSound.play().catch(()=>{});
+    crySound.currentTime=0; crySound.play().catch(()=>{});
+    cryAnimation();
+    noBtn.style.transform=`scale(${scale})`;
+    if(navigator.vibrate){ navigator.vibrate([200,100,200]); }
+    if(noClicks>=5){ noBtn.remove(); alert("NO has disappeared 😈\nOnly YES remains ❤️"); }
+  });
+
+  function dodgeYes(){
+    if(yesDodges<2){
+      const x=Math.random()*60-30;
+      const y=Math.random()*40-20;
+      yesBtn.style.transform=`translate(${x}px,${y}px)`; yesDodges++;
+    }
+  }
+
+  yesBtn.addEventListener("mouseenter",dodgeYes);
+  yesBtn.addEventListener("touchstart",dodgeYes);
+
+  yesBtn.addEventListener("click",()=>{
+    startMusic();
+    yesCheer.currentTime=0; yesCheer.play().catch(()=>{});
+
+    document.body.innerHTML=`
+      <h1>YAAAAAY 😍🎉</h1>
+      <p>You are officially my Valentine ❤️</p>
+    `;
+
+    for(let i=0;i<30;i++){
+      const heart=document.createElement("div");
+      heart.className="heart"; heart.innerText="💖";
+      heart.style.left=Math.random()*window.innerWidth+"px";
+      heart.style.bottom="-20px"; document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(),2000);
+    }
+  });
+
+  window.addEventListener("click", startMusic);
+  window.addEventListener("touchstart", startMusic);
+  window.addEventListener("load",()=>{ setTimeout(moveNo,500); });
+</script>
+
+</body>
+</html>
+
